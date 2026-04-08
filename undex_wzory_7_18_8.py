@@ -27,7 +27,7 @@ Reference:
     https://doi.org/10.31803/tg-20231117152820
 
 Requirements:  pip install matplotlib numpy
-Run:           python undex_empirical_formulas.py
+Run:           python undex_wzory_7_18_8.py
 """
 
 import numpy as np
@@ -39,7 +39,8 @@ from matplotlib.gridspec import GridSpec
 #  INPUT PARAMETERS  — edit here
 # ==============================================================================
 m_g    = 50.0    # charge mass [g]
-depth  = 3.0     # explosion centre depth [m]  — used as reference distance
+R_ref  = 3.0     # standoff distance used as reference point [m]
+                 # (assumes measurement point is directly above the charge at this distance)
 R_plot_max = 4.0 # maximum plot range [m]
 
 # TNT material constants
@@ -55,7 +56,7 @@ print("=" * 60)
 print(f"  Charge mass   : m  = {m_g:.1f} g TNT")
 print(f"  Cube root     : ∛m = {cbrt_m:.6f} kg^(1/3)")
 print(f"  Charge radius : R0 = {R0*100:.4f} cm  ({R0:.6f} m)")
-print(f"  Depth (R_ref) : {depth} m  →  R/R0 = {depth/R0:.1f}")
+print(f"  Reference R   : {R_ref} m  →  R/R0 = {R_ref/R0:.1f}")
 print("=" * 60)
 
 # Distance array and scaled distance parameter
@@ -96,7 +97,10 @@ P10[mask10] = 53.3 * scale[mask10] ** 1.13
 # (11) Cole (1948) — general formula, no range restriction
 #      p_max = k * (∛m/R)^alpha       k = 52.39, alpha = 1.13
 # NOTE: (11), (13) and (18) are mathematically identical: k=52.39, alpha=1.13
-P11 = P13 = P18 = 52.39 * scale ** 1.13
+#       Kept as separate arrays to avoid shared-reference confusion.
+P11 = 52.39 * scale ** 1.13
+P13 = 52.39 * scale ** 1.13   # TNT-specific [REFERENCE]
+P18 = 52.39 * scale ** 1.13   # repeated baseline
 
 # (12) Cole (1948) — bubble pulse correction, close range only
 #      p_max = 38.29 * (∛m/R) * exp(+0.1086 * ∛m/R)
@@ -139,27 +143,28 @@ P17 = 52.30 * scale ** 1.13
 # ==============================================================================
 curves = [
     # --- zone-dependent formulas ---
-    ( 7,  P7,             '#E76F51', 1.8, '-.',           'Zamyshlyayev & Yakovlev (1973)   $6 < R/R_0 < 12$'),
-    ( 8,  P8,             '#2D6A4F', 1.8, ':',            'Vranješ (1973)   $1 < R/R_0 < 5$'),
-    ( 9,  P9,             '#F4A261', 1.6, (0,(4,2)),      'Zamyshlyayev & Yakovlev (1973)   $12 < R/R_0 < 240$'),
-    (10,  P10,            '#52B788', 1.6, (0,(3,1,3,1)),  'Vranješ (1973)   $7 < R/R_0 < 1000$'),
-    (12,  P12,            '#0077B6', 1.5, '--',           'Cole (1948) — bubble correction   $R_0 < R < 6R_0$'),
-    ('12e', P12_extrap_only, '#0077B6', 1.0, (0,(2,3)),   'Cole (1948) — Eq.(12) extrapolated beyond range'),
+    # All formula numbers stored as str for type consistency (note '12e' is a string label)
+    ('7',   P7,              '#E76F51', 1.8, '-.',           'Zamyshlyayev & Yakovlev (1973)   $6 < R/R_0 < 12$'),
+    ('8',   P8,              '#2D6A4F', 1.8, ':',            'Vranješ (1973)   $1 < R/R_0 < 5$'),
+    ('9',   P9,              '#F4A261', 1.6, (0,(4,2)),      'Zamyshlyayev & Yakovlev (1973)   $12 < R/R_0 < 240$'),
+    ('10',  P10,             '#52B788', 1.6, (0,(3,1,3,1)),  'Vranješ (1973)   $7 < R/R_0 < 1000$'),
+    ('12',  P12,             '#0077B6', 1.5, '--',           'Cole (1948) — bubble correction   $R_0 < R < 6R_0$'),
+    ('12e', P12_extrap_only, '#0077B6', 1.0, (0,(2,3)),      'Cole (1948) — Eq.(12) extrapolated beyond range'),
     # --- general / far-field formulas ---
     # NOTE: (11), (13) and (18) are mathematically identical: k=52.39, alpha=1.13
     #       (11) = general symbolic form,  (13) = TNT-specific [REFERENCE],  (18) = repeated baseline
     #       -> (11) and (18) are shown in main/far panels but EXCLUDED from deviation panel
-    (11,  P11,            '#1A3A6B', 2.4, '-',            r'Cole (1948) — general   $k=52.39,\ \alpha=1.13$   [= (13) = (18)]'),
-    (13,  P13,            '#1A3A6B', 2.4, '-',            r'Cole (1948)   $k=52.39,\ \alpha=1.13$   [reference]'),
-    (14,  P14,            '#9B2226', 2.0, (0,(6,2)),      r'Mousem / Reid (1996)   $k=52.12,\ \alpha=1.18$'),
-    (15,  P15,            '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $k=52.16,\ \alpha=1.13$'),
-    (16,  P16,            '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $k=52.40,\ \alpha=1.13$'),
-    (17,  P17,            '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grzadziela (2011)   $k=52.30,\ \alpha=1.13$'),
-    (18,  P18,            '#264653', 1.0, (0,(2,2)),      r'Cole (1948) ref.   $k=52.39,\ \alpha=1.13$   [= (11) = (13)]'),
+    ('11',  P11,             '#1A3A6B', 2.4, '-',            r'Cole (1948) — general   $k=52.39,\ \alpha=1.13$   [= (13) = (18)]'),
+    ('13',  P13,             '#1A3A6B', 2.4, '-',            r'Cole (1948)   $k=52.39,\ \alpha=1.13$   [reference]'),
+    ('14',  P14,             '#9B2226', 2.0, (0,(6,2)),      r'Mousem / Reid (1996)   $k=52.12,\ \alpha=1.18$'),
+    ('15',  P15,             '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $k=52.16,\ \alpha=1.13$'),
+    ('16',  P16,             '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $k=52.40,\ \alpha=1.13$'),
+    ('17',  P17,             '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grzadziela (2011)   $k=52.30,\ \alpha=1.13$'),
+    ('18',  P18,             '#264653', 1.0, (0,(2,2)),      r'Cole (1948) ref.   $k=52.39,\ \alpha=1.13$   [= (11) = (13)]'),
 ]
 
 # Formulas excluded from the % deviation panel — redundant with reference (13)
-REDUNDANT_WITH_REF = {11, 18}
+REDUNDANT_WITH_REF = {'11', '18'}
 
 
 # ==============================================================================
@@ -173,7 +178,7 @@ zones = [
     ("Far field\n$R/R_0 > 12$",           R0*12,   R_plot_max, "#E8F0FB", '#1A3A6B'),
 ]
 
-def draw_zones(ax, xlim, ylim_top, log=False):
+def draw_zones(ax, xlim, ylim_top, zones, log=False):
     """Draw UNDEX zone background bands and staggered labels (near bottom)."""
     # Stagger labels vertically — placed near BOTTOM to avoid legend overlap
     # 4 alternating levels going upward from the bottom
@@ -228,15 +233,15 @@ fig.suptitle(
     f'Empirical Peak Pressure Expressions for Free UNDEX — Formulas (7)–(18)\n'
     f'after Durdov & Varevac (2024)   |   '
     f'$m = {m_g:.0f}$ g TNT   |   '
-    f'Explosion centre depth: {depth} m   |   '
+    f'Reference distance: $R_{{ref}} = {R_ref}$ m   |   '
     f'$R_0 = {R0*100:.4f}$ cm',
     fontsize=12, fontweight='bold'
 )
 
-# Reference values at R = depth
-idx_depth       = np.argmin(np.abs(R - depth))
-P_cole_at_depth = P13[idx_depth]           # Cole (13) at R = depth
-P12_at_depth    = P12_extrap_full[idx_depth]  # Eq.(12) extrapolated at R = depth
+# Reference values at R = R_ref
+idx_R_ref       = np.argmin(np.abs(R - R_ref))
+P_cole_at_R_ref = P13[idx_R_ref]           # Cole (13) at R = R_ref
+P12_at_R_ref    = P12_extrap_full[idx_R_ref]  # Eq.(12) extrapolated at R = R_ref
 
 # ─── TOP PANEL: full range, logarithmic scale ─────────────────────────────────
 xlim_main = (0.02, R_plot_max)
@@ -245,10 +250,10 @@ for nr, P, col, lw, ls, lbl in curves:
     ax_main.semilogy(R, P, color=col, lw=lw, ls=ls,
                      label=f'({nr})  {lbl}', zorder=5)
 
-# Vertical line: R = depth (explosion centre depth)
-ax_main.axvline(depth, color='#333', lw=1.0, ls=':', alpha=0.8, zorder=6)
-ax_main.text(depth + 0.04, 0.15,
-             f'$R = {depth}$ m\n(centre depth)',
+# Vertical line: R = R_ref (reference standoff distance)
+ax_main.axvline(R_ref, color='#333', lw=1.0, ls=':', alpha=0.8, zorder=6)
+ax_main.text(R_ref + 0.04, 0.15,
+             f'$R_{{ref}} = {R_ref}$ m',
              fontsize=8, color='#333', va='bottom')
 
 # Vertical line: R = 6*R0 (validity boundary of formula 12)
@@ -257,19 +262,19 @@ ax_main.text(6 * R0 + 0.02, 150,
              f'$6R_0 = {6*R0*100:.2f}$ cm\n(Eq.(12) validity limit)',
              fontsize=7, color='#0077B6', va='top')
 
-# Horizontal line: Cole pressure at R = depth
-ax_main.axhline(P_cole_at_depth, color='#1A3A6B', lw=0.9, ls=':', alpha=0.7, zorder=6)
-ax_main.text(0.025, P_cole_at_depth * 1.12,
-             f'$p_{{\\max}}(R={depth}\\,\\mathrm{{m}}) = {P_cole_at_depth:.3f}$ MPa  [Cole ref.]',
+# Horizontal line: Cole pressure at R = R_ref
+ax_main.axhline(P_cole_at_R_ref, color='#1A3A6B', lw=0.9, ls=':', alpha=0.7, zorder=6)
+ax_main.text(0.025, P_cole_at_R_ref * 1.12,
+             f'$p_{{\\max}}(R={R_ref}\\,\\mathrm{{m}}) = {P_cole_at_R_ref:.3f}$ MPa  [Cole ref.]',
              fontsize=7.5, color='#1A3A6B', va='bottom')
 
-# Annotation: Eq.(12) extrapolated value at R = depth
+# Annotation: Eq.(12) extrapolated value at R = R_ref
 ax_main.annotate(
     f'Eq.(12) extrapolation\n'
-    f'$p_{{\\max}} = {P12_at_depth:.3f}$ MPa\n'
-    f'(error: {(P12_at_depth - P_cole_at_depth)/P_cole_at_depth*100:+.2f}% vs Cole)',
-    xy=(depth, P12_at_depth),
-    xytext=(xlim_main[1] * 0.80, P12_at_depth * 3.5),
+    f'$p_{{\\max}} = {P12_at_R_ref:.3f}$ MPa\n'
+    f'(error: {(P12_at_R_ref - P_cole_at_R_ref)/P_cole_at_R_ref*100:+.2f}% vs Cole)',
+    xy=(R_ref, P12_at_R_ref),
+    xytext=(xlim_main[1] * 0.80, P12_at_R_ref * 3.5),
     fontsize=7.5, color='#0077B6',
     arrowprops=dict(arrowstyle='->', color='#0077B6', lw=0.8),
     bbox=dict(boxstyle='round,pad=0.3', fc='white', alpha=0.85, ec='#0077B6', lw=0.6)
@@ -278,7 +283,7 @@ ax_main.annotate(
 ax_main.set_xlim(*xlim_main)
 ax_main.set_ylim(bottom=0.1)
 ylim_main_top = ax_main.get_ylim()[1]
-draw_zones(ax_main, xlim_main, ylim_main_top, log=True)
+draw_zones(ax_main, xlim_main, ylim_main_top, zones, log=True)
 
 ax_main.set_xlabel(r'$R$, m', fontsize=11)
 ax_main.set_ylabel(r'$p_{max}$, MPa', fontsize=11)
@@ -291,7 +296,7 @@ ax_main.legend(loc='upper right', fontsize=7.8, framealpha=0.0,
 
 # ─── BOTTOM-LEFT PANEL: wider range to show zone transitions ──────────────────
 # Start from R_min_far to include zone colour transitions
-R_min_far = R0 * 3    # start just inside close proximity zone
+R_min_far = R0 * 1    # start from contact/very-close boundary to show all zone transitions
 xlim_far  = (R_min_far, R_plot_max)
 R_far     = R[R >= R_min_far]
 
@@ -304,25 +309,25 @@ ax_far.set_ylim(bottom=0)
 ylim_far_top = ax_far.get_ylim()[1]
 
 # Draw zones FIRST (before other elements, low zorder)
-draw_zones(ax_far, xlim_far, ylim_far_top, log=False)
+draw_zones(ax_far, xlim_far, ylim_far_top, zones, log=False)
 
 # Vertical lines
-ax_far.axvline(depth, color='#333', lw=1.0, ls=':', alpha=0.8, zorder=6)
-ax_far.text(depth + 0.04, ylim_far_top * 0.55, f'$R={depth}$ m',
+ax_far.axvline(R_ref, color='#333', lw=1.0, ls=':', alpha=0.8, zorder=6)
+ax_far.text(R_ref + 0.04, ylim_far_top * 0.55, f'$R_{{ref}}={R_ref}$ m',
             fontsize=8, color='#333', rotation=90, va='center')
 ax_far.axvline(6 * R0, color='#0077B6', lw=0.8, ls=':', alpha=0.6, zorder=6)
 
-# Horizontal line: Cole pressure at R = depth
-ax_far.axhline(P_cole_at_depth, color='#1A3A6B', lw=0.9, ls=':', alpha=0.7, zorder=6)
-ax_far.text(R_min_far + 0.01, P_cole_at_depth + 0.25,
-            f'$p_{{\\max}} = {P_cole_at_depth:.3f}$ MPa',
+# Horizontal line: Cole pressure at R = R_ref
+ax_far.axhline(P_cole_at_R_ref, color='#1A3A6B', lw=0.9, ls=':', alpha=0.7, zorder=6)
+ax_far.text(R_min_far + 0.01, P_cole_at_R_ref + 0.25,
+            f'$p_{{\\max}} = {P_cole_at_R_ref:.3f}$ MPa',
             fontsize=7.5, color='#1A3A6B', va='bottom')
 
-# Annotation: Eq.(12) extrapolated at R = depth
+# Annotation: Eq.(12) extrapolated at R = R_ref
 ax_far.annotate(
-    f'Eq.(12) extrap.\n$p_{{\\max}} = {P12_at_depth:.3f}$ MPa',
-    xy=(depth, P12_at_depth),
-    xytext=(depth + 0.25, P12_at_depth + 8),
+    f'Eq.(12) extrap.\n$p_{{\\max}} = {P12_at_R_ref:.3f}$ MPa',
+    xy=(R_ref, P12_at_R_ref),
+    xytext=(R_ref + 0.25, P12_at_R_ref + 8),
     fontsize=7.5, color='#0077B6',
     arrowprops=dict(arrowstyle='->', color='#0077B6', lw=0.8),
     bbox=dict(boxstyle='round,pad=0.3', fc='white', alpha=0.85, ec='#0077B6', lw=0.6)
@@ -333,8 +338,11 @@ ax_far2 = ax_far.twiny()
 ax_far2.set_xlim(xlim_far[0] / R0, xlim_far[1] / R0)
 ax_far2.set_xlabel('$R/R_0$', fontsize=9, color='#555')
 ax_far2.tick_params(axis='x', labelsize=8, colors='#555')
-# only show a few round R/R0 ticks
-rr0_ticks = [20, 50, 100, 150, 200]
+# show a few round R/R0 ticks within the actual axis range
+rr0_lo = xlim_far[0] / R0
+rr0_hi = xlim_far[1] / R0
+rr0_candidates = [1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000]
+rr0_ticks = [t for t in rr0_candidates if rr0_lo < t < rr0_hi]
 ax_far2.set_xticks(rr0_ticks)
 
 ax_far.set_xlabel(r'$R$, m', fontsize=11)
@@ -357,7 +365,7 @@ for nr, P, col, lw, ls, lbl in curves:
     short_lbl = lbl.split('   ')[0]
 
     # Reference line: formula (13)
-    if nr == 13:
+    if nr == '13':
         ax_pct.axhline(0, color=col, lw=2.4, ls='-',
                        label=f'({nr}) Cole (1948) = 0 %  [reference]', zorder=6)
         continue
@@ -378,20 +386,20 @@ ax_pct.axhspan(-5, 5, color='gray', alpha=0.07, label='±5% band')
 ax_pct.axhline( 5, color='gray', lw=0.6, ls='--', alpha=0.5)
 ax_pct.axhline(-5, color='gray', lw=0.6, ls='--', alpha=0.5)
 
-# Vertical line R = depth
-ax_pct.axvline(depth, color='#333', lw=1.0, ls=':', alpha=0.8)
-ax_pct.text(depth + 0.04, 48, f'R = {depth} m', fontsize=8, color='#333')
+# Vertical line R = R_ref
+ax_pct.axvline(R_ref, color='#333', lw=1.0, ls=':', alpha=0.8)
+ax_pct.text(R_ref + 0.04, 48, f'$R_{{ref}} = {R_ref}$ m', fontsize=8, color='#333')
 
 # Horizontal line y = 0 and reference marker
 ax_pct.axhline(0, color='#888', lw=0.5, ls='-', alpha=0.3, zorder=1)
-ax_pct.plot(depth, 0, marker='o', ms=7, color='#1A3A6B', zorder=8,
+ax_pct.plot(R_ref, 0, marker='o', ms=7, color='#1A3A6B', zorder=8,
             clip_on=False,
-            label=f'Cole ref. point  (R = {depth} m,  delta = 0%)')
+            label=f'Cole ref. point  ($R_{{ref}} = {R_ref}$ m,  delta = 0%)')
 
 ax_pct.set_xlim(0.02, R_plot_max)
 ax_pct.set_ylim(-60, 60)
 ylim_pct_top = 60
-draw_zones(ax_pct, (0.02, R_plot_max), ylim_pct_top, log=False)
+draw_zones(ax_pct, (0.02, R_plot_max), ylim_pct_top, zones, log=False)
 
 ax_pct.set_xlabel(r'$R$, m', fontsize=11)
 ax_pct.set_ylabel('Deviation from Cole (13), %', fontsize=11)
@@ -405,19 +413,19 @@ ax_pct.legend(fontsize=7.5, framealpha=0.0, edgecolor='none',
 
 
 # ==============================================================================
-#  CONSOLE TABLE — values at R = depth
+#  CONSOLE TABLE — values at R = R_ref
 # ==============================================================================
-print(f"\nPeak pressure (p_max) at R = {depth} m (explosion centre depth):")
+print(f"\nPeak pressure (p_max) at R_ref = {R_ref} m (reference standoff distance):")
 print(f"{'No.':<6}  {'Author / formula':<45}  {'p_max [MPa]':>10}  {'dev. from (13) [%]':>18}")
 print("-" * 85)
-P13_at_depth = P13[idx_depth]
+P13_at_R_ref = P13[idx_R_ref]
 for nr, P, col, lw, ls, lbl in curves:
-    v = P[idx_depth]
+    v = P[idx_R_ref]
     short = lbl.split('   ')[0]
     if np.isnan(v):
         print(f"({nr!s:<3})  {short:<45}  {'— (outside range)':>10}")
     else:
-        dev = (v - P13_at_depth) / P13_at_depth * 100.0
+        dev = (v - P13_at_R_ref) / P13_at_R_ref * 100.0
         print(f"({nr!s:<3})  {short:<45}  {v:10.4f}  {dev:+18.2f}%")
 
 
@@ -439,5 +447,5 @@ fig.canvas.mpl_connect('key_press_event', on_key)
 
 try:
     plt.show()
-except Exception:
+except KeyboardInterrupt:
     plt.close(fig)
