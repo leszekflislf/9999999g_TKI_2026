@@ -178,7 +178,8 @@ zones = [
     ("Far field\n$R/R_0 > 12$",           R0*12,   R_plot_max, "#E8F0FB", '#1A3A6B'),
 ]
 
-def draw_zones(ax, xlim, ylim_top, zones, log=False):
+# def draw_zones(ax, xlim, ylim_top, zones, log=False):
+def draw_zones(ax, xlim, ylim_top, zones, log=False, x_offset=0.5):
     """Draw UNDEX zone background bands and staggered labels (near bottom)."""
     # Stagger labels vertically — placed near BOTTOM to avoid legend overlap
     # 4 alternating levels going upward from the bottom
@@ -195,9 +196,9 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False):
     else:
         y_levels = [
             ylim_top * 0.10,
-            ylim_top * 0.20,
             ylim_top * 0.30,
-            ylim_top * 0.40,
+            ylim_top * 0.50,
+            ylim_top * 0.70,
         ]
 
     level_idx = 0
@@ -209,7 +210,8 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False):
         xc = (x0c + x1c) / 2
         if xlim[0] < xc < xlim[1]:
             y_pos = y_levels[level_idx % len(y_levels)]
-            ax.text(xc, y_pos, label,
+            # ax.text(xc, y_pos, label,
+            ax.text(xc + x_offset, y_pos, label,
                     ha='center', va='bottom', fontsize=7,
                     color=tcol, fontweight='bold',
                     bbox=dict(boxstyle='round,pad=0.18', fc='white',
@@ -221,7 +223,8 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False):
 # ==============================================================================
 #  FIGURE LAYOUT  — 3 panels
 # ==============================================================================
-fig = plt.figure(figsize=(18, 13), facecolor='#FAFAFA')
+# fig = plt.figure(figsize=(18, 13), facecolor='#FAFAFA')
+fig = plt.figure(figsize=(18, 13))
 gs  = GridSpec(2, 2, figure=fig, hspace=0.40, wspace=0.30,
                left=0.06, right=0.97, top=0.88, bottom=0.07)
 
@@ -258,13 +261,13 @@ ax_main.text(R_ref + 0.04, 0.15,
 
 # Vertical line: R = 6*R0 (validity boundary of formula 12)
 ax_main.axvline(6 * R0, color='#0077B6', lw=0.8, ls=':', alpha=0.6, zorder=6)
-ax_main.text(6 * R0 + 0.02, 150,
+ax_main.text(6 * R0 + 0.12, 250,
              f'$6R_0 = {6*R0*100:.2f}$ cm\n(Eq.(12) validity limit)',
              fontsize=7, color='#0077B6', va='top')
 
 # Horizontal line: Cole pressure at R = R_ref
 ax_main.axhline(P_cole_at_R_ref, color='#1A3A6B', lw=0.9, ls=':', alpha=0.7, zorder=6)
-ax_main.text(0.025, P_cole_at_R_ref * 1.12,
+ax_main.text(0.325, P_cole_at_R_ref * 1.12,
              f'$p_{{\\max}}(R={R_ref}\\,\\mathrm{{m}}) = {P_cole_at_R_ref:.3f}$ MPa  [Cole ref.]',
              fontsize=7.5, color='#1A3A6B', va='bottom')
 
@@ -327,7 +330,7 @@ ax_far.text(R_min_far + 0.01, P_cole_at_R_ref + 0.25,
 ax_far.annotate(
     f'Eq.(12) extrap.\n$p_{{\\max}} = {P12_at_R_ref:.3f}$ MPa',
     xy=(R_ref, P12_at_R_ref),
-    xytext=(R_ref + 0.25, P12_at_R_ref + 8),
+    xytext=(R_ref + 0.25, P12_at_R_ref + 800),
     fontsize=7.5, color='#0077B6',
     arrowprops=dict(arrowstyle='->', color='#0077B6', lw=0.8),
     bbox=dict(boxstyle='round,pad=0.3', fc='white', alpha=0.85, ec='#0077B6', lw=0.6)
