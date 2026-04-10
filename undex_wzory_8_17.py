@@ -452,7 +452,7 @@ for nr, P, col, lw, ls, lbl in curves:
 #  SAVE
 # ==============================================================================
 output_file = 'undex_empirical_formulas.png'
-plt.savefig(output_file, dpi=160, bbox_inches='tight', facecolor='#FAFAFA')
+plt.savefig(output_file, dpi=300, bbox_inches='tight', facecolor='#FAFAFA')
 print(f"\nFigure saved: {output_file}")
 
 
@@ -470,3 +470,4 @@ try:
     plt.show()
 except KeyboardInterrupt:
     plt.close(fig)
+
