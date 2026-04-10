@@ -232,7 +232,7 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False,  x_offset=0.075,  x_scale=1
 #  FIGURE LAYOUT  — 3 panels
 # ==============================================================================
 # fig = plt.figure(figsize=(18, 13), facecolor='#FAFAFA')
-fig = plt.figure(figsize=(18, 13))
+fig = plt.figure(figsize=(18, 13), facecolor='white')
 gs  = GridSpec(2, 2, figure=fig, hspace=0.40, wspace=0.30,
                left=0.06, right=0.97, top=0.88, bottom=0.07)
 
@@ -452,7 +452,7 @@ for nr, P, col, lw, ls, lbl in curves:
 #  SAVE
 # ==============================================================================
 output_file = 'undex_empirical_formulas.png'
-plt.savefig(output_file, dpi=300, bbox_inches='tight', facecolor='#FAFAFA')
+plt.savefig(output_file, dpi=300, bbox_inches='tight', facecolor='white')
 print(f"\nFigure saved: {output_file}")
 
 
