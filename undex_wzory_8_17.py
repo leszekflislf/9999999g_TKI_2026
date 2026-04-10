@@ -154,13 +154,13 @@ curves = [
     # NOTE: (11), (13) and (18) are mathematically identical: k=52.39, alpha=1.13
     #       (11) = general symbolic form,  (13) = TNT-specific [REFERENCE],  (18) = repeated baseline
     #       -> (11) and (18) are shown in main/far panels but EXCLUDED from deviation panel
-    ('11',  P11,             '#1A3A6B', 2.4, '-',            r'Cole (1948) — general   $K_p=52.39,\ A_p=1.13$   [= (13) = (18)]'),
-    ('13',  P13,             '#1A3A6B', 2.4, '-',            r'Cole (1948)   $K_p=52.39,\ A_p=1.13$   [reference]'),
-    ('14',  P14,             '#9B2226', 2.0, (0,(6,2)),      r'Mousem / Reid (1996)   $K_p=52.12,\ A_p=1.18$'),
-    ('15',  P15,             '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $K_p=52.16,\ A_p=1.13$'),
-    ('16',  P16,             '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $K_p=52.40,\ A_p=1.13$'),
-    ('17',  P17,             '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grzadziela (2011)   $K_p=52.30,\ A_p=1.13$'),
-    ('18',  P18,             '#264653', 1.0, (0,(2,2)),      r'Cole (1948) ref.   $K_p=52.39,\ A_p=1.13$   [= (11) = (13)]'),
+    ('11',  P11,             '#1A3A6B', 2.4, '-',            r'Cole (1948) — general   $K_{\mathrm{p}}=52.39,\ A_{\mathrm{p}}=1.13$   [= (13) = (18)]'),
+    ('13',  P13,             '#1A3A6B', 2.4, '-',            r'Cole (1948)   $K_{\mathrm{p}}=52.39,\ A_{\mathrm{p}}=1.13$   [reference]'),
+    ('14',  P14,             '#9B2226', 2.0, (0,(6,2)),      r'Mousem / Reid (1996)   $K_{\mathrm{p}}=52.12,\ A_{\mathrm{p}}=1.18$'),
+    ('15',  P15,             '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $K_{\mathrm{p}}=52.16,\ A_{\mathrm{p}}=1.13$'),
+    ('16',  P16,             '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $K_{\mathrm{p}}=52.40,\ A_{\mathrm{p}}=1.13$'),
+    ('17',  P17,             '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grzadziela (2011)   $K_{\mathrm{p}}=52.30,\ A_{\mathrm{p}}=1.13$'),
+    ('18',  P18,             '#264653', 1.0, (0,(2,2)),      r'Cole (1948) ref.   $K_{\mathrm{p}}=52.39,\ A_{\mathrm{p}}=1.13$   [= (11) = (13)]'),
 ]
 
 # Formulas excluded from the % deviation panel — redundant with reference (13)
@@ -244,7 +244,7 @@ fig.suptitle(
     f'Empirical Peak Pressure Expressions for Free UNDEX — Formulas (7)–(18)\n'
     f'after Durdov & Varevac (2024)   |   '
     f'$m = {m_g:.0f}$ g TNT   |   '
-    f'Reference distance: $R_{{ref}} = {R_ref}$ m   |   '
+    f'Reference distance: $R_{{\mathrm{{ref}}}} = {R_ref}$ m   |   '
     f'$R_0 = {R0*100:.4f}$ cm',
     fontsize=12, fontweight='bold'
 )
@@ -264,7 +264,7 @@ for nr, P, col, lw, ls, lbl in curves:
 # Vertical line: R = R_ref (reference standoff distance)
 ax_main.axvline(R_ref, color='#333', lw=1.0, ls=':', alpha=0.8, zorder=6)
 ax_main.text(R_ref + 0.04, 0.15,
-             f'$R_{{ref}} = {R_ref}$ m',
+             f'$R_{{\\mathrm{{ref}}}} = {R_ref}$ m',
              fontsize=8, color='#333', va='bottom')
 
 # Vertical line: R = 6*R0 (validity boundary of formula 12)
@@ -329,15 +329,16 @@ draw_zones(ax_far, xlim_far, ylim_far_top, zones, log=False,
 
 # Vertical lines
 ax_far.axvline(R_ref, color='#333', lw=1.0, ls=':', alpha=0.8, zorder=6)
-ax_far.text(R_ref + 0.04, ylim_far_top * 0.55, f'$R_{{ref}}={R_ref}$ m',
+ax_far.text(R_ref + 0.04, ylim_far_top * 0.55, f'$R_{{\\mathrm{{ref}}}}={R_ref}$ m',
             fontsize=8, color='#333', rotation=90, va='center')
 ax_far.axvline(6 * R0, color='#0077B6', lw=0.8, ls=':', alpha=0.6, zorder=6)
 
 # Horizontal line: Cole pressure at R = R_ref
 ax_far.axhline(P_cole_at_R_ref, color='#1A3A6B', lw=0.9, ls=':', alpha=0.7, zorder=6)
-ax_far.text(R_min_far + 0.01, P_cole_at_R_ref + 0.25,
+ax_far.text(R_min_far + 0.3, P_cole_at_R_ref + 80,
             f'$p_{{\\max}} = {P_cole_at_R_ref:.3f}$ MPa',
             fontsize=7.5, color='#1A3A6B', va='bottom')
+
 
 # Annotation: Eq.(12) extrapolated at R = R_ref
 ax_far.annotate(
@@ -404,13 +405,13 @@ ax_pct.axhline(-5, color='gray', lw=0.6, ls='--', alpha=0.5)
 
 # Vertical line R = R_ref
 ax_pct.axvline(R_ref, color='#333', lw=1.0, ls=':', alpha=0.8)
-ax_pct.text(R_ref + 0.04, 48, f'$R_{{ref}} = {R_ref}$ m', fontsize=8, color='#333')
+ax_pct.text(R_ref + 0.04, 48, f'$R_{{\\mathrm{{ref}}}} = {R_ref}$ m', fontsize=8, color='#333')
 
 # Horizontal line y = 0 and reference marker
 ax_pct.axhline(0, color='#888', lw=0.5, ls='-', alpha=0.3, zorder=1)
 ax_pct.plot(R_ref, 0, marker='o', ms=7, color='#1A3A6B', zorder=8,
             clip_on=False,
-            label=f'Cole ref. point  ($R_{{ref}} = {R_ref}$ m,  delta = 0%)')
+            label=f'Cole ref. point  ($R_{{\\mathrm{{ref}}}} = {R_ref}$ m,  delta = 0%)')
 
 ax_pct.set_xlim(0.02, R_plot_max)
 ax_pct.set_ylim(-60, 60)
@@ -451,7 +452,7 @@ for nr, P, col, lw, ls, lbl in curves:
 # ==============================================================================
 #  SAVE
 # ==============================================================================
-output_file = 'undex_empirical_formulas.png'
+output_file = 'undex_empirical_formulas.pdf'
 plt.savefig(output_file, dpi=300, bbox_inches='tight', facecolor='white')
 print(f"\nFigure saved: {output_file}")
 
