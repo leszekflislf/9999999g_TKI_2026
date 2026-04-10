@@ -154,13 +154,13 @@ curves = [
     # NOTE: (11), (13) and (18) are mathematically identical: k=52.39, alpha=1.13
     #       (11) = general symbolic form,  (13) = TNT-specific [REFERENCE],  (18) = repeated baseline
     #       -> (11) and (18) are shown in main/far panels but EXCLUDED from deviation panel
-    ('11',  P11,             '#1A3A6B', 2.4, '-',            r'Cole (1948) — general   $k=52.39,\ \alpha=1.13$   [= (13) = (18)]'),
-    ('13',  P13,             '#1A3A6B', 2.4, '-',            r'Cole (1948)   $k=52.39,\ \alpha=1.13$   [reference]'),
-    ('14',  P14,             '#9B2226', 2.0, (0,(6,2)),      r'Mousem / Reid (1996)   $k=52.12,\ \alpha=1.18$'),
-    ('15',  P15,             '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $k=52.16,\ \alpha=1.13$'),
-    ('16',  P16,             '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $k=52.40,\ \alpha=1.13$'),
-    ('17',  P17,             '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grzadziela (2011)   $k=52.30,\ \alpha=1.13$'),
-    ('18',  P18,             '#264653', 1.0, (0,(2,2)),      r'Cole (1948) ref.   $k=52.39,\ \alpha=1.13$   [= (11) = (13)]'),
+    ('11',  P11,             '#1A3A6B', 2.4, '-',            r'Cole (1948) — general   $K_p=52.39,\ A_p=1.13$   [= (13) = (18)]'),
+    ('13',  P13,             '#1A3A6B', 2.4, '-',            r'Cole (1948)   $K_p=52.39,\ A_p=1.13$   [reference]'),
+    ('14',  P14,             '#9B2226', 2.0, (0,(6,2)),      r'Mousem / Reid (1996)   $K_p=52.12,\ A_p=1.18$'),
+    ('15',  P15,             '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $K_p=52.16,\ A_p=1.13$'),
+    ('16',  P16,             '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $K_p=52.40,\ A_p=1.13$'),
+    ('17',  P17,             '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grzadziela (2011)   $K_p=52.30,\ A_p=1.13$'),
+    ('18',  P18,             '#264653', 1.0, (0,(2,2)),      r'Cole (1948) ref.   $K_p=52.39,\ A_p=1.13$   [= (11) = (13)]'),
 ]
 
 # Formulas excluded from the % deviation panel — redundant with reference (13)
@@ -179,7 +179,8 @@ zones = [
 ]
 
 # def draw_zones(ax, xlim, ylim_top, zones, log=False):
-def draw_zones(ax, xlim, ylim_top, zones, log=False, x_offset=0.5):
+def draw_zones(ax, xlim, ylim_top, zones, log=False,  x_offset=0.075,  x_scale=1.1,
+               far_field_y=None, far_field_x_offset=None):
     """Draw UNDEX zone background bands and staggered labels (near bottom)."""
     # Stagger labels vertically — placed near BOTTOM to avoid legend overlap
     # 4 alternating levels going upward from the bottom
@@ -188,16 +189,16 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False, x_offset=0.5):
         log_top = np.log10(ylim_top)
         span    = log_top - log_bot
         y_levels = [
-            10 ** (log_bot + span * 0.12),
-            10 ** (log_bot + span * 0.22),
-            10 ** (log_bot + span * 0.32),
-            10 ** (log_bot + span * 0.42),
+            10 ** (log_bot + span * 0.10),
+            10 ** (log_bot + span * 0.20),
+            10 ** (log_bot + span * 0.30),
+            10 ** (log_bot + span * 0.40),
         ]
     else:
         y_levels = [
-            ylim_top * 0.10,
-            ylim_top * 0.30,
-            ylim_top * 0.50,
+            ylim_top * 0.20,
+            ylim_top * 0.40,
+            ylim_top * 0.60,
             ylim_top * 0.70,
         ]
 
@@ -208,10 +209,17 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False, x_offset=0.5):
         if x1c > x0c:
             ax.axvspan(x0c, x1c, color=color, alpha=0.50, zorder=0)
         xc = (x0c + x1c) / 2
+        # xc = xlim[0] + (((x0c + x1c) / 2) - xlim[0]) * x_scale + x_offset            
         if xlim[0] < xc < xlim[1]:
+            x_pos = xc + x_offset
             y_pos = y_levels[level_idx % len(y_levels)]
+            if label.startswith("Far field"):
+                if far_field_y is not None:
+                    y_pos = far_field_y
+                if far_field_x_offset is not None:
+                    x_pos = xc + far_field_x_offset
             # ax.text(xc, y_pos, label,
-            ax.text(xc + x_offset, y_pos, label,
+            ax.text(x_pos, y_pos, label,
                     ha='center', va='bottom', fontsize=7,
                     color=tcol, fontweight='bold',
                     bbox=dict(boxstyle='round,pad=0.18', fc='white',
@@ -267,7 +275,7 @@ ax_main.text(6 * R0 + 0.12, 250,
 
 # Horizontal line: Cole pressure at R = R_ref
 ax_main.axhline(P_cole_at_R_ref, color='#1A3A6B', lw=0.9, ls=':', alpha=0.7, zorder=6)
-ax_main.text(0.325, P_cole_at_R_ref * 1.12,
+ax_main.text(0.425, P_cole_at_R_ref * 1.12,
              f'$p_{{\\max}}(R={R_ref}\\,\\mathrm{{m}}) = {P_cole_at_R_ref:.3f}$ MPa  [Cole ref.]',
              fontsize=7.5, color='#1A3A6B', va='bottom')
 
@@ -286,7 +294,9 @@ ax_main.annotate(
 ax_main.set_xlim(*xlim_main)
 ax_main.set_ylim(bottom=0.1)
 ylim_main_top = ax_main.get_ylim()[1]
-draw_zones(ax_main, xlim_main, ylim_main_top, zones, log=True)
+draw_zones(ax_main, xlim_main, ylim_main_top, zones, log=True,
+           x_offset=0.075,  x_scale=1.1,
+           far_field_y=1.0, far_field_x_offset=-0.7)
 
 ax_main.set_xlabel(r'$R$, m', fontsize=11)
 ax_main.set_ylabel(r'$p_{max}$, MPa', fontsize=11)
@@ -305,14 +315,17 @@ R_far     = R[R >= R_min_far]
 
 for nr, P, col, lw, ls, lbl in curves:
     ax_far.plot(R_far, P[R >= R_min_far], color=col, lw=lw, ls=ls,
-                label=f'({nr})', zorder=5)
+                label=f'({nr})  {lbl.split("   ")[0]}', zorder=5)
 
 ax_far.set_xlim(*xlim_far)
 ax_far.set_ylim(bottom=0)
 ylim_far_top = ax_far.get_ylim()[1]
 
 # Draw zones FIRST (before other elements, low zorder)
-draw_zones(ax_far, xlim_far, ylim_far_top, zones, log=False)
+draw_zones(ax_far, xlim_far, ylim_far_top, zones, log=False,
+           x_offset=0.2,  x_scale=0.01,
+           far_field_y=ylim_far_top * 0.08, far_field_x_offset=0.2)
+
 
 # Vertical lines
 ax_far.axvline(R_ref, color='#333', lw=1.0, ls=':', alpha=0.8, zorder=6)
@@ -356,8 +369,8 @@ ax_far.xaxis.set_minor_locator(ticker.AutoMinorLocator())
 ax_far.yaxis.set_minor_locator(ticker.AutoMinorLocator())
 ax_far.grid(True, which='major', lw=0.5, alpha=0.4)
 ax_far.grid(True, which='minor', lw=0.25, alpha=0.2)
-ax_far.legend(fontsize=8, framealpha=0.0, edgecolor='none',
-              ncol=3, title='Formula No.', title_fontsize=8)
+ax_far.legend(fontsize=7.8, framealpha=0.0, edgecolor='none',
+              ncol=2, title='Formula No.  |  Author / valid range', title_fontsize=8)
 
 
 # ─── BOTTOM-RIGHT PANEL: percentage deviation from Cole (13) ──────────────────
@@ -402,7 +415,10 @@ ax_pct.plot(R_ref, 0, marker='o', ms=7, color='#1A3A6B', zorder=8,
 ax_pct.set_xlim(0.02, R_plot_max)
 ax_pct.set_ylim(-60, 60)
 ylim_pct_top = 60
-draw_zones(ax_pct, (0.02, R_plot_max), ylim_pct_top, zones, log=False)
+draw_zones(ax_pct, (0.02, R_plot_max), ylim_pct_top, zones, log=False,
+           x_offset=0.25,  x_scale=0.1,
+           far_field_y=-50, far_field_x_offset=-0.50)
+
 
 ax_pct.set_xlabel(r'$R$, m', fontsize=11)
 ax_pct.set_ylabel('Deviation from Cole (13), %', fontsize=11)
@@ -440,6 +456,8 @@ plt.savefig(output_file, dpi=160, bbox_inches='tight', facecolor='#FAFAFA')
 print(f"\nFigure saved: {output_file}")
 
 
+
+# ESC zamyka okno
 
 # ESC zamyka okno
 def on_key(event):
