@@ -1,14 +1,20 @@
 """
 Comparison of Empirical Peak Pressure Expressions for Free Underwater Explosion
 ================================================================================
-Formulas (7)–(18) according to Durdov & Varevac (2024), Technical Journal 18(1)
+Formulas (8)–(17) according to:
+    Flis, L. & Tsutsui, K. (2025). Numerical Simulation of a Close-Proximity
+    Underwater Explosion with Experimental Verification.
+    Bulletin of the Polish Academy of Sciences – Technical Sciences.
+    DOI: 10.24425/bpasts.2025.xxxxxx
 
 Notation convention:
     m   — explosive charge mass [kg]  (TNT)
     ∛m  — cube root of charge mass    (cbrt(m) in code)
     R   — standoff distance [m]
-    R0  — charge sphere radius [m]
+    R0  — charge sphere radius [m]    ← formula (7) in article
     p_max  — peak pressure [MPa]
+    Kp  — pressure coefficient
+    Ap  — scaling exponent
 
 All empirical formulas use the scaled distance parameter:
     scale = ∛m / R  =  cbrt(m) / R
@@ -20,14 +26,8 @@ Zone classification (R/R0 ratio):
     Intermediate field    6  < R/R0 < 12
     Far field             R/R0 > 12
 
-Reference:
-    Durdov, T. & Varevac, D. (2024). Comparison of Maximum Peak Pressures of
-    Free Underwater Explosion by Numerical Modeling and Empirical Expressions.
-    Technical Journal, 18(1), 81–86.
-    https://doi.org/10.31803/tg-20231117152820
-
 Requirements:  pip install matplotlib numpy
-Run:           python undex_wzory_7_18_8.py
+Run:           python undex_wzory_8_17.py
 """
 
 import numpy as np
@@ -66,15 +66,10 @@ scale = cbrt_m / R    # scaled distance parameter:  ∛m / R
 
 
 # ==============================================================================
-#  EMPIRICAL FORMULAS (7)–(18)   [result in MPa]
-#  Ordered by formula number from Durdov & Varevac (2024)
+#  EMPIRICAL FORMULAS (8)–(17)   [result in MPa]
+#  Ordered by formula number from Flis & Tsutsui (2025)
+#  Formula (7) in article = R0 definition (above)
 # ==============================================================================
-
-# (7)  Zamyshlyayev & Yakovlev (1973) — intermediate field
-#      p_max = 45.6 * (∛m/R)^1.00    valid:  6 < R/R0 < 12
-P7 = np.full_like(R, np.nan)
-mask7 = (RR0 > 6) & (RR0 < 12)
-P7[mask7] = 45.6 * scale[mask7] ** 1.00
 
 # (8)  Vranješ (1973) — very close proximity
 #      p_max = 53.3 * (∛m/R)^1.92    valid:  1 < R/R0 < 5
@@ -82,59 +77,57 @@ P8 = np.full_like(R, np.nan)
 mask8 = (RR0 > 1) & (RR0 < 5)
 P8[mask8] = 53.3 * scale[mask8] ** 1.92
 
-# (9)  Zamyshlyayev & Yakovlev (1973) — far field
-#      p_max = 53.3 * (∛m/R)^1.13    valid:  12 < R/R0 < 240
-P9 = np.full_like(R, np.nan)
-mask9 = (RR0 > 12) & (RR0 < 240)
-P9[mask9] = 53.3 * scale[mask9] ** 1.13
-
-# (10) Vranješ (1973) — far field (extended range)
-#      p_max = 53.3 * (∛m/R)^1.13    valid:  7 < R/R0 < 1000
-P10 = np.full_like(R, np.nan)
-mask10 = (RR0 > 7) & (RR0 < 1000)
-P10[mask10] = 53.3 * scale[mask10] ** 1.13
-
-# (11) Cole (1948) — general formula, no range restriction
-#      p_max = k * (∛m/R)^alpha       k = 52.39, alpha = 1.13
-# NOTE: (11), (13) and (18) are mathematically identical: k=52.39, alpha=1.13
-#       Kept as separate arrays to avoid shared-reference confusion.
-P11 = 52.39 * scale ** 1.13
-P13 = 52.39 * scale ** 1.13   # TNT-specific [REFERENCE]
-P18 = 52.39 * scale ** 1.13   # repeated baseline
-
-# (12) Cole (1948) — bubble pulse correction, close range only
+# (9)  Cole (1948) — close proximity, bubble-correction exponential term
 #      p_max = 38.29 * (∛m/R) * exp(+0.1086 * ∛m/R)
 #      valid:  R0 < R < 6*R0
+#      Note: cited after Durdov & Varevac [27]; not identified directly in Cole [2]
+P9 = np.full_like(R, np.nan)
+mask9 = (R > R0) & (R < 6 * R0)
+P9[mask9] = 38.29 * (cbrt_m / R[mask9]) * np.exp(0.1086 * cbrt_m / R[mask9])
+
+# (9e) Formula (9) extrapolated BEYOND its valid range — for illustration only
+#      Shows convergence towards Cole as R >> R0
+P9_extrap_full = 38.29 * (cbrt_m / R) * np.exp(0.1086 * cbrt_m / R)
+P9_extrap_only = np.full_like(R, np.nan)
+P9_extrap_only[R >= 6 * R0] = P9_extrap_full[R >= 6 * R0]
+
+# (10) Zamyshlyayev & Yakovlev (1973) — intermediate field
+#      p_max = 45.6 * (∛m/R)^1.00    valid:  6 < R/R0 < 12
+P10 = np.full_like(R, np.nan)
+mask10 = (RR0 > 6) & (RR0 < 12)
+P10[mask10] = 45.6 * scale[mask10] ** 1.00
+
+# (11) Zamyshlyayev & Yakovlev (1973) — far field
+#      p_max = 53.3 * (∛m/R)^1.13    valid:  12 < R/R0 < 240
+P11 = np.full_like(R, np.nan)
+mask11 = (RR0 > 12) & (RR0 < 240)
+P11[mask11] = 53.3 * scale[mask11] ** 1.13
+
+# (12) Vranješ (1973) — far field (extended range)
+#      p_max = 53.3 * (∛m/R)^1.13    valid:  7 < R/R0 < 1000
 P12 = np.full_like(R, np.nan)
-mask12 = (R > R0) & (R < 6 * R0)
-P12[mask12] = 38.29 * (cbrt_m / R[mask12]) * np.exp(0.1086 * cbrt_m / R[mask12])
+mask12 = (RR0 > 7) & (RR0 < 1000)
+P12[mask12] = 53.3 * scale[mask12] ** 1.13
 
-# (12e) Formula (12) extrapolated BEYOND its valid range — for illustration only
-#       Shows convergence towards Cole as R >> R0
-P12_extrap_full = 38.29 * (cbrt_m / R) * np.exp(0.1086 * cbrt_m / R)
-P12_extrap_only = np.full_like(R, np.nan)
-P12_extrap_only[R >= 6 * R0] = P12_extrap_full[R >= 6 * R0]
+# (13) Cole (1948) — TNT specific  [REFERENCE]
+#      p_max = 52.39 * (∛m/R)^1.13      Kp = 52.39, Ap = 1.13
+P13 = 52.39 * scale ** 1.13
 
-# (13) Cole (1948) — TNT specific, far field  [reference curve]  ← alias of P11
-#      p_max = 52.39 * (∛m/R)^1.13      k = 52.39, alpha = 1.13
-
-# (14) Mousem / Reid (1996)
-#      p_max = 52.12 * (∛m/R)^1.18      k = 52.12, alpha = 1.18  ← unique exponent
+# (14) Reid (1996)
+#      p_max = 52.12 * (∛m/R)^1.18      Kp = 52.12, Ap = 1.18  ← unique exponent
 P14 = 52.12 * scale ** 1.18
 
 # (15) Moradi / Rajendran & Narasimhan (2006)
-#      p_max = 52.16 * (∛m/R)^1.13      k = 52.16, alpha = 1.13
+#      p_max = 52.16 * (∛m/R)^1.13      Kp = 52.16, Ap = 1.13
 P15 = 52.16 * scale ** 1.13
 
-# (16) Ozarmut et al. (2019)
-#      p_max = 52.40 * (∛m/R)^1.13      k = 52.40, alpha = 1.13
-P16 = 52.40 * scale ** 1.13
+# (16) Grządziela (2011)
+#      p_max = 52.30 * (∛m/R)^1.13      Kp = 52.30, Ap = 1.13
+P16 = 52.30 * scale ** 1.13
 
-# (17) Grzadziela (2011)
-#      p_max = 52.30 * (∛m/R)^1.13      k = 52.30, alpha = 1.13
-P17 = 52.30 * scale ** 1.13
-
-# (18) Cole (1948) — repeated as reference baseline  ← alias of P11
+# (17) Ozarmut et al. (2019)
+#      p_max = 52.40 * (∛m/R)^1.13      Kp = 52.40, Ap = 1.13
+P17 = 52.40 * scale ** 1.13
 
 
 # ==============================================================================
@@ -143,28 +136,22 @@ P17 = 52.30 * scale ** 1.13
 # ==============================================================================
 curves = [
     # --- zone-dependent formulas ---
-    # All formula numbers stored as str for type consistency (note '12e' is a string label)
-    ('7',   P7,              '#E76F51', 1.8, '-.',           'Zamyshlyayev & Yakovlev (1973)   $6 < R/R_0 < 12$'),
-    ('8',   P8,              '#2D6A4F', 1.8, ':',            'Vranješ (1973)   $1 < R/R_0 < 5$'),
-    ('9',   P9,              '#F4A261', 1.6, (0,(4,2)),      'Zamyshlyayev & Yakovlev (1973)   $12 < R/R_0 < 240$'),
-    ('10',  P10,             '#52B788', 1.6, (0,(3,1,3,1)),  'Vranješ (1973)   $7 < R/R_0 < 1000$'),
-    ('12',  P12,             '#0077B6', 1.5, '--',           'Cole (1948) — bubble correction   $R_0 < R < 6R_0$'),
-    ('12e', P12_extrap_only, '#0077B6', 1.0, (0,(2,3)),      'Cole (1948) — Eq.(12) extrapolated beyond range'),
+    ('8',   P8,             '#2D6A4F', 1.8, ':',            'Vranješ (1973)   $1 < R/R_0 < 5$'),
+    ('9',   P9,             '#0077B6', 1.5, '--',           'Cole (1948) — bubble correction   $R_0 < R < 6R_0$'),
+    ('9e',  P9_extrap_only, '#0077B6', 1.0, (0,(2,3)),      'Cole (1948) — Eq.(9) extrapolated beyond range'),
+    ('10',  P10,            '#E76F51', 1.8, '-.',           'Zamyshlyayev & Yakovlev (1973)   $6 < R/R_0 < 12$'),
+    ('11',  P11,            '#F4A261', 1.6, (0,(4,2)),      'Zamyshlyayev & Yakovlev (1973)   $12 < R/R_0 < 240$'),
+    ('12',  P12,            '#52B788', 1.6, (0,(3,1,3,1)),  'Vranješ (1973)   $7 < R/R_0 < 1000$'),
     # --- general / far-field formulas ---
-    # NOTE: (11), (13) and (18) are mathematically identical: k=52.39, alpha=1.13
-    #       (11) = general symbolic form,  (13) = TNT-specific [REFERENCE],  (18) = repeated baseline
-    #       -> (11) and (18) are shown in main/far panels but EXCLUDED from deviation panel
-    ('11',  P11,             '#1A3A6B', 2.4, '-',            r'Cole (1948) — general   $K_{\mathrm{p}}=52.39,\ A_{\mathrm{p}}=1.13$   [= (13) = (18)]'),
-    ('13',  P13,             '#1A3A6B', 2.4, '-',            r'Cole (1948)   $K_{\mathrm{p}}=52.39,\ A_{\mathrm{p}}=1.13$   [reference]'),
-    ('14',  P14,             '#9B2226', 2.0, (0,(6,2)),      r'Mousem / Reid (1996)   $K_{\mathrm{p}}=52.12,\ A_{\mathrm{p}}=1.18$'),
-    ('15',  P15,             '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $K_{\mathrm{p}}=52.16,\ A_{\mathrm{p}}=1.13$'),
-    ('16',  P16,             '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $K_{\mathrm{p}}=52.40,\ A_{\mathrm{p}}=1.13$'),
-    ('17',  P17,             '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grzadziela (2011)   $K_{\mathrm{p}}=52.30,\ A_{\mathrm{p}}=1.13$'),
-    ('18',  P18,             '#264653', 1.0, (0,(2,2)),      r'Cole (1948) ref.   $K_{\mathrm{p}}=52.39,\ A_{\mathrm{p}}=1.13$   [= (11) = (13)]'),
+    ('13',  P13,            '#1A3A6B', 2.4, '-',            r'Cole (1948)   $K_{\mathrm{p}}=52.39,\ A_{\mathrm{p}}=1.13$   [reference]'),
+    ('14',  P14,            '#9B2226', 2.0, (0,(6,2)),      r'Reid (1996)   $K_{\mathrm{p}}=52.12,\ A_{\mathrm{p}}=1.18$'),
+    ('15',  P15,            '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $K_{\mathrm{p}}=52.16,\ A_{\mathrm{p}}=1.13$'),
+    ('16',  P16,            '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grządziela (2011)   $K_{\mathrm{p}}=52.30,\ A_{\mathrm{p}}=1.13$'),
+    ('17',  P17,            '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $K_{\mathrm{p}}=52.40,\ A_{\mathrm{p}}=1.13$'),
 ]
 
-# Formulas excluded from the % deviation panel — redundant with reference (13)
-REDUNDANT_WITH_REF = {'11', '18'}
+# Brak duplikatów w nowej numeracji
+REDUNDANT_WITH_REF = set()
 
 
 # ==============================================================================
@@ -241,18 +228,18 @@ ax_far  = fig.add_subplot(gs[1, 0])   # bottom-left:  far field, linear scale
 ax_pct  = fig.add_subplot(gs[1, 1])   # bottom-right: deviation from Cole (13)
 
 fig.suptitle(
-    f'Empirical Peak Pressure Expressions for Free UNDEX — Formulas (7)–(18)\n'
-    f'after Durdov & Varevac (2024)   |   '
+    f'Empirical Peak Pressure Expressions for Free UNDEX — Formulas (8)–(17)\n'
+    f'after Flis & Tsutsui (2025), Bull. Pol. Acad. Sci. Tech. Sci.   |   '
     f'$m = {m_g:.0f}$ g TNT   |   '
     f'Reference distance: $R_{{\mathrm{{ref}}}} = {R_ref}$ m   |   '
-    f'$R_0 = {R0*100:.4f}$ cm',
+    f'$R_0 = {R0*100:.4f}$ cm  [formula (7)]',
     fontsize=12, fontweight='bold'
 )
 
 # Reference values at R = R_ref
 idx_R_ref       = np.argmin(np.abs(R - R_ref))
 P_cole_at_R_ref = P13[idx_R_ref]           # Cole (13) at R = R_ref
-P12_at_R_ref    = P12_extrap_full[idx_R_ref]  # Eq.(12) extrapolated at R = R_ref
+P9_at_R_ref     = P9_extrap_full[idx_R_ref]   # Eq.(9) extrapolated at R = R_ref
 
 # ─── TOP PANEL: full range, logarithmic scale ─────────────────────────────────
 xlim_main = (0.02, R_plot_max)
@@ -270,7 +257,7 @@ ax_main.text(R_ref + 0.04, 0.15,
 # Vertical line: R = 6*R0 (validity boundary of formula 12)
 ax_main.axvline(6 * R0, color='#0077B6', lw=0.8, ls=':', alpha=0.6, zorder=6)
 ax_main.text(6 * R0 + 0.12, 250,
-             f'$6R_0 = {6*R0*100:.2f}$ cm\n(Eq.(12) validity limit)',
+             f'$6R_0 = {6*R0*100:.2f}$ cm\n(Eq.(9) validity limit)',
              fontsize=7, color='#0077B6', va='top')
 
 # Horizontal line: Cole pressure at R = R_ref
@@ -279,13 +266,13 @@ ax_main.text(0.425, P_cole_at_R_ref * 1.12,
              f'$p_{{\\max}}(R={R_ref}\\,\\mathrm{{m}}) = {P_cole_at_R_ref:.3f}$ MPa  [Cole ref.]',
              fontsize=7.5, color='#1A3A6B', va='bottom')
 
-# Annotation: Eq.(12) extrapolated value at R = R_ref
+# Annotation: Eq.(9) extrapolated value at R = R_ref
 ax_main.annotate(
-    f'Eq.(12) extrapolation\n'
-    f'$p_{{\\max}} = {P12_at_R_ref:.3f}$ MPa\n'
-    f'(error: {(P12_at_R_ref - P_cole_at_R_ref)/P_cole_at_R_ref*100:+.2f}% vs Cole)',
-    xy=(R_ref, P12_at_R_ref),
-    xytext=(xlim_main[1] * 0.80, P12_at_R_ref * 3.5),
+    f'Eq.(9) extrapolation\n'
+    f'$p_{{\\max}} = {P9_at_R_ref:.3f}$ MPa\n'
+    f'(error: {(P9_at_R_ref - P_cole_at_R_ref)/P_cole_at_R_ref*100:+.2f}% vs Cole)',
+    xy=(R_ref, P9_at_R_ref),
+    xytext=(xlim_main[1] * 0.80, P9_at_R_ref * 3.5),
     fontsize=7.5, color='#0077B6',
     arrowprops=dict(arrowstyle='->', color='#0077B6', lw=0.8),
     bbox=dict(boxstyle='round,pad=0.3', fc='white', alpha=0.85, ec='#0077B6', lw=0.6)
@@ -300,7 +287,7 @@ draw_zones(ax_main, xlim_main, ylim_main_top, zones, log=True,
 
 ax_main.set_xlabel(r'$R$, m', fontsize=11)
 ax_main.set_ylabel(r'$p_{max}$, MPa', fontsize=11)
-ax_main.set_title('All formulas (7)–(18) — logarithmic scale', fontsize=11)
+ax_main.set_title('All formulas (8)–(17) — logarithmic scale', fontsize=11)
 ax_main.grid(True, which='both', lw=0.4, alpha=0.35)
 ax_main.legend(loc='upper right', fontsize=7.8, framealpha=0.0,
                edgecolor='none', ncol=2,
@@ -340,11 +327,11 @@ ax_far.text(R_min_far + 0.3, P_cole_at_R_ref + 80,
             fontsize=7.5, color='#1A3A6B', va='bottom')
 
 
-# Annotation: Eq.(12) extrapolated at R = R_ref
+# Annotation: Eq.(9) extrapolated at R = R_ref
 ax_far.annotate(
-    f'Eq.(12) extrap.\n$p_{{\\max}} = {P12_at_R_ref:.3f}$ MPa',
-    xy=(R_ref, P12_at_R_ref),
-    xytext=(R_ref + 0.25, P12_at_R_ref + 800),
+    f'Eq.(9) extrap.\n$p_{{\\max}} = {P9_at_R_ref:.3f}$ MPa',
+    xy=(R_ref, P9_at_R_ref),
+    xytext=(R_ref + 0.25, P9_at_R_ref + 800),
     fontsize=7.5, color='#0077B6',
     arrowprops=dict(arrowstyle='->', color='#0077B6', lw=0.8),
     bbox=dict(boxstyle='round,pad=0.3', fc='white', alpha=0.85, ec='#0077B6', lw=0.6)
@@ -376,7 +363,7 @@ ax_far.legend(fontsize=7.8, framealpha=0.0, edgecolor='none',
 
 # ─── BOTTOM-RIGHT PANEL: percentage deviation from Cole (13) ──────────────────
 # Formulas (11) and (18) are identical to reference (13) → excluded (deviation = 0%)
-P_ref = P13   # reference: formula (13) = Cole (1948), k=52.39, alpha=1.13
+P_ref = P13   # reference: formula (13) = Cole (1948), Kp=52.39, Ap=1.13
 
 for nr, P, col, lw, ls, lbl in curves:
     short_lbl = lbl.split('   ')[0]
