@@ -38,7 +38,7 @@ from matplotlib.gridspec import GridSpec
 # ==============================================================================
 #  INPUT PARAMETERS  — edit here
 # ==============================================================================
-m_g    = 50.0    # charge mass [g]
+m_g    = 75.0    # charge mass [g]
 R_ref  = 3.0     # standoff distance used as reference point [m]
                  # (assumes measurement point is directly above the charge at this distance)
 R_plot_max = 4.0 # maximum plot range [m]
@@ -229,11 +229,10 @@ ax_pct  = fig.add_subplot(gs[1, 1])   # bottom-right: deviation from Cole (13)
 
 fig.suptitle(
     f'Empirical Peak Pressure Expressions for Free UNDEX — Formulas (8)–(17)\n'
-    f'after Flis & Tsutsui (2025), Bull. Pol. Acad. Sci. Tech. Sci.   |   '
     f'$m = {m_g:.0f}$ g TNT   |   '
     f'Reference distance: $R_{{\mathrm{{ref}}}} = {R_ref}$ m   |   '
     f'$R_0 = {R0*100:.4f}$ cm  [formula (7)]',
-    fontsize=12, fontweight='bold'
+    fontsize=12
 )
 
 # Reference values at R = R_ref
@@ -458,4 +457,3 @@ try:
     plt.show()
 except KeyboardInterrupt:
     plt.close(fig)
-

@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # --- Parametry wejściowe (BEZ ZMIAN) ---
-W_kg = 0.05           # Masa TNT w kilogramach
+W_kg = 0.075           # Masa TNT w kilogramach
 R_min_m = 0.5         # Minimalna odległość R w metrach
 R_max_m = 10.0        # Maksymalna odległość R w metrach
 
@@ -101,8 +101,8 @@ ax.spines['right'].set_visible(False)
 
 # Tytuły osi i wykresu
 ax.set_title(f'Comparison of Peak Pressure Models ($W = {W_kg}$ kg TNT)', fontsize=10)
-ax.set_xlabel('Distance $R$ [m]', fontsize=9)
-ax.set_ylabel('Peak Pressure $P_m$ [MPa]', fontsize=9)
+ax.set_xlabel('Distance $R$, m', fontsize=9)
+ax.set_ylabel('Peak Pressure $P_m$, MPa', fontsize=9)
 
 # Legenda wewnątrz wykresu (prawy górny róg), bez ramki lub z prostą ramką
 ax.legend(loc='upper right', frameon=True, fontsize=8)
