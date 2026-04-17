@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(python:*)",
-      "Read(//c/Users/leszpol/AppData/Local/Temp/claude/C--Users-leszpol-Documents-Claude-projekty/53b5e816-be1e-40ff-b81a-f65237af886f/tasks/**)"
-    ]
-  }
-}
