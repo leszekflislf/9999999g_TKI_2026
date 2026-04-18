@@ -200,6 +200,11 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False,  x_offset=0.075,  x_scale=1
         if xlim[0] < xc < xlim[1]:
             x_pos = xc + x_offset
             y_pos = y_levels[level_idx % len(y_levels)]
+
+             # ręczne ustawienie TYLKO Intermediate (lewy dolny wykres)
+            if label.startswith("Intermediate"):
+                x_pos = xc + 0.25     # przesunięcie w lewo
+                y_pos = ylim_top * 0.78   # niżej
             if label.startswith("Far field"):
                 if far_field_y is not None:
                     y_pos = far_field_y
