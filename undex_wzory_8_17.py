@@ -167,6 +167,8 @@ zones = [
 
 # def draw_zones(ax, xlim, ylim_top, zones, log=False):
 def draw_zones(ax, xlim, ylim_top, zones, log=False,  x_offset=0.075,  x_scale=1.1,
+               contact_y=None, contact_x_offset=None,
+               intermediate_y=None, intermediate_x_offset=None,
                far_field_y=None, far_field_x_offset=None):
     """Draw UNDEX zone background bands and staggered labels (near bottom)."""
     # Stagger labels vertically — placed near BOTTOM to avoid legend overlap
@@ -201,10 +203,16 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False,  x_offset=0.075,  x_scale=1
             x_pos = xc + x_offset
             y_pos = y_levels[level_idx % len(y_levels)]
 
-             # ręczne ustawienie TYLKO Intermediate (lewy dolny wykres)
+            if label.startswith("Contact"):
+                if contact_y is not None:
+                    y_pos = contact_y
+                if contact_x_offset is not None:
+                    x_pos = xc + contact_x_offset
             if label.startswith("Intermediate"):
-                x_pos = xc + 0.25     # przesunięcie w lewo
-                y_pos = ylim_top * 0.78   # niżej
+                if intermediate_y is not None:
+                    y_pos = intermediate_y
+                if intermediate_x_offset is not None:
+                    x_pos = xc + intermediate_x_offset
             if label.startswith("Far field"):
                 if far_field_y is not None:
                     y_pos = far_field_y
@@ -245,6 +253,8 @@ idx_R_ref       = np.argmin(np.abs(R - R_ref))
 P_cole_at_R_ref = P13[idx_R_ref]           # Cole (13) at R = R_ref
 P9_at_R_ref     = P9_extrap_full[idx_R_ref]   # Eq.(9) extrapolated at R = R_ref
 
+# ─── TOP PANEL: full range, logarithmic scale ─────────────────────────────────
+# ─── TOP PANEL: full range, logarithmic scale ─────────────────────────────────
 # ─── TOP PANEL: full range, logarithmic scale ─────────────────────────────────
 xlim_main = (0.02, R_plot_max)
 
@@ -287,6 +297,8 @@ ax_main.set_ylim(bottom=0.1)
 ylim_main_top = ax_main.get_ylim()[1]
 draw_zones(ax_main, xlim_main, ylim_main_top, zones, log=True,
            x_offset=0.075,  x_scale=1.1,
+           contact_y=1.6, contact_x_offset=0.075,
+           intermediate_y=15.0, intermediate_x_offset=0.05,
            far_field_y=1.0, far_field_x_offset=-0.7)
 
 ax_main.set_xlabel(r'$R$, m', fontsize=11)
@@ -298,6 +310,8 @@ ax_main.legend(loc='upper right', fontsize=7.8, framealpha=0.0,
                title='Formula No.  |  Author / valid range', title_fontsize=8)
 
 
+# ─── BOTTOM-LEFT PANEL: wider range to show zone transitions ──────────────────
+# ─── BOTTOM-LEFT PANEL: wider range to show zone transitions ──────────────────
 # ─── BOTTOM-LEFT PANEL: wider range to show zone transitions ──────────────────
 # Start from R_min_far to include zone colour transitions
 R_min_far = R0 * 1    # start from contact/very-close boundary to show all zone transitions
@@ -315,6 +329,8 @@ ylim_far_top = ax_far.get_ylim()[1]
 # Draw zones FIRST (before other elements, low zorder)
 draw_zones(ax_far, xlim_far, ylim_far_top, zones, log=False,
            x_offset=0.2,  x_scale=0.01,
+           contact_y=ylim_far_top * 0.20, contact_x_offset=0.2,
+           intermediate_y=ylim_far_top * 0.55, intermediate_x_offset=0.25,
            far_field_y=ylim_far_top * 0.08, far_field_x_offset=0.2)
 
 
@@ -366,6 +382,8 @@ ax_far.legend(fontsize=7.8, framealpha=0.0, edgecolor='none',
 
 
 # ─── BOTTOM-RIGHT PANEL: percentage deviation from Cole (13) ──────────────────
+# ─── BOTTOM-RIGHT PANEL: percentage deviation from Cole (13) ──────────────────
+# ─── BOTTOM-RIGHT PANEL: percentage deviation from Cole (13) ──────────────────
 # Formulas (11) and (18) are identical to reference (13) → excluded (deviation = 0%)
 P_ref = P13   # reference: formula (13) = Cole (1948), Kp=52.39, Ap=1.13
 
@@ -409,6 +427,8 @@ ax_pct.set_ylim(-60, 60)
 ylim_pct_top = 60
 draw_zones(ax_pct, (0.02, R_plot_max), ylim_pct_top, zones, log=False,
            x_offset=0.25,  x_scale=0.1,
+           contact_y=12, contact_x_offset=0.18,
+           intermediate_y=48, intermediate_x_offset=0.25,
            far_field_y=-50, far_field_x_offset=-0.50)
 
 
