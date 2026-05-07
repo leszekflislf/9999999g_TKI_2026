@@ -470,8 +470,6 @@ print(f"\nFigure saved: {output_file}")
 
 
 # ESC zamyka okno
-
-# ESC zamyka okno
 def on_key(event):
     if event.key == 'escape':
         plt.close(fig)
