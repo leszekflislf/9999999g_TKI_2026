@@ -243,7 +243,7 @@ ax_pct  = fig.add_subplot(gs[1, 1])   # bottom-right: deviation from Cole (13)
 fig.suptitle(
     f'Empirical Peak Pressure Expressions for Free UNDEX — Formulas (8)–(17)\n'
     f'$m = {m_g:.0f}$ g TNT   |   '
-    f'Reference distance: $R_{{\mathrm{{ref}}}} = {R_ref}$ m   |   '
+    rf'Reference distance: $R_{{\mathrm{{ref}}}} = {R_ref}$ m   |   '
     f'$R_0 = {R0*100:.4f}$ cm  [formula (7)]',
     fontsize=12
 )
