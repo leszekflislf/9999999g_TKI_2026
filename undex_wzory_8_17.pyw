@@ -235,20 +235,21 @@ def draw_zones(ax, xlim, ylim_top, zones, log=False,  x_offset=0.075,  x_scale=1
 # ==============================================================================
 # fig = plt.figure(figsize=(18, 13), facecolor='#FAFAFA')
 fig = plt.figure(figsize=(18, 13), facecolor='white')
-gs  = GridSpec(2, 2, figure=fig, hspace=0.40, wspace=0.30,
-               left=0.06, right=0.97, top=0.88, bottom=0.07)
+gs  = GridSpec(2, 2, figure=fig, hspace=0.25, wspace=0.30,
+               left=0.06, right=0.97, top=0.98, bottom=0.07)  # 2026-12-05: bylo top=0.88 (miejsce na usuniety tytul)
 
 ax_main = fig.add_subplot(gs[0, :])   # top:          full range, log scale
 ax_far  = fig.add_subplot(gs[1, 0])   # bottom-left:  far field, linear scale
 ax_pct  = fig.add_subplot(gs[1, 1])   # bottom-right: deviation from Cole (13)
 
-fig.suptitle(
-    f'Empirical Peak Pressure Expressions for Free UNDEX — Formulas (8)–(17)\n'
-    f'$m = {m_g:.0f}$ g TNT   |   '
-    rf'Reference distance: $R_{{\mathrm{{ref}}}} = {R_ref}$ m   |   '
-    f'$R_0 = {R0*100:.4f}$ cm  [formula (7)]',
-    fontsize=12
-)
+# 2026-12-05: tytul usuniety - dubluje podpis rysunku w pracy (mniej miejsca)
+# fig.suptitle(
+#     f'Empirical Peak Pressure Expressions for Free UNDEX — Formulas (8)–(17)\n'
+#     f'$m = {m_g:.0f}$ g TNT   |   '
+#     rf'Reference distance: $R_{{\mathrm{{ref}}}} = {R_ref}$ m   |   '
+#     f'$R_0 = {R0*100:.4f}$ cm  [formula (7)]',
+#     fontsize=12
+# )
 
 # Reference values at R = R_ref
 idx_R_ref       = np.argmin(np.abs(R - R_ref))
@@ -305,7 +306,8 @@ draw_zones(ax_main, xlim_main, ylim_main_top, zones, log=True,
 
 ax_main.set_xlabel(r'$R$, m', fontsize=11)
 ax_main.set_ylabel(r'$p_{max}$, MPa', fontsize=11)
-ax_main.set_title('All formulas (8)–(17) — logarithmic scale', fontsize=11)
+# 2026-12-05: tytul panelu usuniety (opis w podpisie i tekscie pracy)
+# ax_main.set_title('All formulas (8)–(17) — logarithmic scale', fontsize=11)
 ax_main.grid(True, which='both', lw=0.4, alpha=0.35)
 ax_main.legend(loc='upper right', fontsize=7.8, framealpha=0.0,
                edgecolor='none', ncol=2,
@@ -373,8 +375,8 @@ ax_far2.set_xticks(rr0_ticks)
 
 ax_far.set_xlabel(r'$R$, m', fontsize=11)
 ax_far.set_ylabel(r'$p_{max}$, MPa', fontsize=11)
-ax_far.set_title('Detail: zone transitions — linear scale\n'
-                 '(divergence of curves in far field)', fontsize=10)
+# ax_far.set_title('Detail: zone transitions — linear scale\n'
+#                  '(divergence of curves in far field)', fontsize=10)
 ax_far.xaxis.set_minor_locator(ticker.AutoMinorLocator())
 ax_far.yaxis.set_minor_locator(ticker.AutoMinorLocator())
 ax_far.grid(True, which='major', lw=0.5, alpha=0.4)
@@ -436,8 +438,8 @@ draw_zones(ax_pct, (0.02, R_plot_max), ylim_pct_top, zones, log=False,
 
 ax_pct.set_xlabel(r'$R$, m', fontsize=11)
 ax_pct.set_ylabel('Deviation from Cole (13), %', fontsize=11)
-ax_pct.set_title('Percentage deviation relative to formula (13)\n'
-                 '(+) higher pressure than Cole,  (−) lower pressure', fontsize=10)
+# ax_pct.set_title('Percentage deviation relative to formula (13)\n'
+#                  '(+) higher pressure than Cole,  (−) lower pressure', fontsize=10)
 ax_pct.xaxis.set_minor_locator(ticker.AutoMinorLocator())
 ax_pct.grid(True, which='major', lw=0.5, alpha=0.4)
 ax_pct.grid(True, which='minor', lw=0.25, alpha=0.2)
