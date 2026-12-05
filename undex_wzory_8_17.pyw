@@ -92,10 +92,12 @@ P9_extrap_only = np.full_like(R, np.nan)
 P9_extrap_only[R >= 6 * R0] = P9_extrap_full[R >= 6 * R0]
 
 # (10) Zamyshlyayev & Yakovlev (1973) — intermediate field
-#      p_max = 45.6 * (∛m/R)^1.00    valid:  6 < R/R0 < 12
+#      p_max = 45 * (∛m/R)^1.5    valid:  6 < R/R0 < 12
+#      Original: Zamyshlyaev & Yakovlev (1973), eq. (5.48): 450 kG/cm^2 * (∛G/r)^1.5.
+#      (Was 45.6 * (∛m/R)^1.00, copied without the exponent via Durdov 2024.)
 P10 = np.full_like(R, np.nan)
 mask10 = (RR0 > 6) & (RR0 < 12)
-P10[mask10] = 45.6 * scale[mask10] ** 1.00
+P10[mask10] = 45.0 * scale[mask10] ** 1.5
 
 # (11) Zamyshlyayev & Yakovlev (1973) — far field
 #      p_max = 53.3 * (∛m/R)^1.13    valid:  12 < R/R0 < 240
