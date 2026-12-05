@@ -139,7 +139,7 @@ P17 = 52.40 * scale ** 1.13
 curves = [
     # --- zone-dependent formulas ---
     ('8',   P8,             '#2D6A4F', 1.8, ':',            'Vranješ (1973)   $1 < R/R_0 < 5$'),
-    ('9',   P9,             '#0077B6', 1.5, '--',           'Cole (1948) — bubble correction   $R_0 < R < 6R_0$'),
+    ('9',   P9,             '#0077B6', 1.5, '--',           'Cole (1948) — exponential term   $R_0 < R < 6R_0$'),
     ('9e',  P9_extrap_only, '#0077B6', 1.0, (0,(2,3)),      'Cole (1948) — Eq.(9) extrapolated beyond range'),
     ('10',  P10,            '#E76F51', 1.8, '-.',           'Zamyshlyayev & Yakovlev (1973)   $6 < R/R_0 < 12$'),
     ('11',  P11,            '#F4A261', 1.6, (0,(4,2)),      'Zamyshlyayev & Yakovlev (1973)   $12 < R/R_0 < 240$'),
@@ -147,7 +147,7 @@ curves = [
     # --- general / far-field formulas ---
     ('13',  P13,            '#1A3A6B', 2.4, '-',            r'Cole (1948)   $K_{\mathrm{p}}=52.39,\ A_{\mathrm{p}}=1.13$   [reference]'),
     ('14',  P14,            '#9B2226', 2.0, (0,(6,2)),      r'Reid (1996)   $K_{\mathrm{p}}=52.12,\ A_{\mathrm{p}}=1.18$'),
-    ('15',  P15,            '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2006)   $K_{\mathrm{p}}=52.16,\ A_{\mathrm{p}}=1.13$'),
+    ('15',  P15,            '#6A4C93', 1.5, (0,(3,1,1,1)),  r'Moradi (2018)   $K_{\mathrm{p}}=52.16,\ A_{\mathrm{p}}=1.13$'),
     ('16',  P16,            '#457B9D', 1.5, (0,(4,1,1,2)),  r'Grządziela (2011)   $K_{\mathrm{p}}=52.30,\ A_{\mathrm{p}}=1.13$'),
     ('17',  P17,            '#B5838D', 1.5, (0,(1,2)),      r'Ozarmut et al. (2019)   $K_{\mathrm{p}}=52.40,\ A_{\mathrm{p}}=1.13$'),
 ]
